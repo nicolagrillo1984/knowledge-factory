@@ -8,13 +8,12 @@ version = "0.1.0"
 description = "A self-updating knowledge base: an LLM wiki kept fresh by agents that monitor, measure and update it, plus a full agentic SDLC crew to evolve the product itself."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Nicola Grillo" }]
 keywords = ["knowledge-base", "rag", "agents", "langchain", "mcp", "llm-wiki", "self-updating"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Libraries",
 ]
@@ -49,3 +48,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "knowledge_factory" = ["api/static/*", "api/static/**/*"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"

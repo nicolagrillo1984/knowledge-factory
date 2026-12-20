@@ -19,7 +19,7 @@ if (-not (Test-Path ".venv")) {
 
 if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
-    Write-Host "Created .env from .env.example — set ANTHROPIC_API_KEY before running kfactory." -ForegroundColor Yellow
+    Write-Host "Created .env from .env.example - set ANTHROPIC_API_KEY before running kfactory." -ForegroundColor Yellow
 }
 
 Write-Host ""
