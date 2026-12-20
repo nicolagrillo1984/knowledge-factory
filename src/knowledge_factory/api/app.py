@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from knowledge_factory.agents.knowledge import MeasureAgent, MonitorAgent, UpdateAgent, compute_metrics
+from knowledge_factory.agents.knowledge import AutoApprovalPolicy, MeasureAgent, MonitorAgent, UpdateAgent, compute_metrics
 from knowledge_factory.config import settings
 from knowledge_factory.ingestion import normalize
 from knowledge_factory.schemas import PageMeta, Proposal, ResolutionEvent
@@ -32,7 +32,8 @@ class SearchQuery(BaseModel):
 
 
 def create_app(store: WikiStore | None = None) -> FastAPI:
-    store = store or WikiStore(settings.wiki_dir)
+    store = store or WikiStore.from_settings()
+    auto_approval = AutoApprovalPolicy.load(settings.auto_approve_policy)
     app = FastAPI(title="Knowledge Factory", version="0.1.0")
 
     @app.get("/api/pages", response_model=list[PageMeta])
@@ -67,11 +68,31 @@ def create_app(store: WikiStore | None = None) -> FastAPI:
         return compute_metrics(store).model_dump(mode="json")
 
     @app.post("/api/ingest")
-    def ingest(payload: IngestPayload) -> dict[str, str]:
+    def ingest(payload: IngestPayload) -> dict[str, Any]:
         event: ResolutionEvent = normalize(payload.event, default_source=payload.source)
-        agent = UpdateAgent(store)
-        output = agent.ingest(event)
-        return {"status": "processed", "agent_output": output}
+        agent = UpdateAgent(store, auto_approval=auto_approval)
+        result = agent.ingest_detailed(event)
+        return {
+            "status": "processed",
+            "agent_output": result.agent_output,
+            "new_proposal_ids": result.new_proposal_ids,
+            "auto_applied_topics": result.auto_applied_topics,
+        }
+
+    @app.post("/api/webhook/{source}")
+    def webhook(source: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """Generic ingestion endpoint for an external ticketing/chat system:
+        point its outgoing webhook here with any JSON shape `normalize()`
+        can read, tagged with a `source` name of your choosing."""
+        event = normalize(payload, default_source=source)
+        agent = UpdateAgent(store, auto_approval=auto_approval)
+        result = agent.ingest_detailed(event)
+        return {
+            "status": "processed",
+            "agent_output": result.agent_output,
+            "new_proposal_ids": result.new_proposal_ids,
+            "auto_applied_topics": result.auto_applied_topics,
+        }
 
     @app.post("/api/search")
     def search(payload: SearchQuery) -> list[dict[str, Any]]:

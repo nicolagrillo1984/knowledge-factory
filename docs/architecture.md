@@ -8,7 +8,10 @@ any of the agent machinery, if that's all you need.
 
 Raw events from any source (ticketing system, chat export, incident tool,
 CSV row, a webhook payload) are normalized into one schema,
-`ResolutionEvent` (`schemas.py`):
+`ResolutionEvent` (`schemas.py`). Two concrete entry points ship out of the
+box: `POST /api/webhook/{source}` (point any ticketing/chat system's
+outgoing webhook here) and `kfactory ingest-csv` / `ingestion/connectors/csv_import.py`
+for a bulk CSV export.
 
 ```json
 {
@@ -37,15 +40,22 @@ changelog, and a `proposals/` queue.
 - `frontmatter.py` — parse/render of the page format.
 - `store.py` — `WikiStore`: read pages, list/propose/apply/reject changes,
   rebuild the index, find pages past their `valid_until` date.
-- `search.py` — TF-IDF based retrieval over active pages (no external
-  embedding API required; swappable for a hosted embedding model later).
+- `search.py` — pluggable retrieval over active pages: TF-IDF by default (no
+  extra dependency), or a local sentence-transformers embedding index
+  (`KFACTORY_SEARCH_BACKEND=embeddings`, `pip install -e ".[embeddings]"`)
+  for better semantic recall as the wiki grows, with no external API key.
 - `versioning.py` — every applied change is a git commit in the wiki
   directory, so `git log` there is the audit trail.
 
 **The one rule that keeps this safe**: nothing but `apply_proposal()` ever
 writes a page, and that is normally called from a human action (the GUI's
 Approve button, the CLI's `approve` command, or the MCP tool
-`wiki_apply_proposal`) — never by an agent directly.
+`wiki_apply_proposal`) — never by an agent directly. The one controlled
+exception is `AutoApprovalPolicy` (`agents/knowledge/auto_approval.py`): a
+YAML file naming trusted topic/action combinations, consulted after each
+update-agent run. Disabled (and therefore strictly safer) by default — see
+`examples/auto_approve.example.yaml`. Every auto-applied change is still a
+normal git commit, never a silent write.
 
 ## 3. The knowledge-loop agents (`agents/knowledge/`)
 

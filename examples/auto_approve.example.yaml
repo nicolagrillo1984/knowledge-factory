@@ -1,0 +1,11 @@
+# Copy to a path of your choosing and point KFACTORY_AUTO_APPROVE_POLICY at it
+# to let the update agent apply its own proposals for these topic/action
+# combinations without waiting for human approval. Start empty; add a topic
+# here only once you've reviewed enough of its proposals by hand to trust it.
+# Every auto-applied change still lands as a normal git commit in the wiki.
+
+trusted_topics:
+  - shipping_delay
+
+trusted_actions:
+  - update

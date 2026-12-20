@@ -47,6 +47,11 @@ zero.
   directly.
 - **A REST API + dashboard** — browse pages, review proposals with an inline
   diff and one-click approve/reject, search, and ingest an event by hand.
+- **Ingestion connectors** — a generic `/api/webhook/{source}` endpoint for
+  any ticketing/chat system's outgoing webhook, and a CSV bulk-import.
+- **An auto-approval policy** — once a topic's update agent proposals have
+  proven reliable, let that specific topic/action combination skip the
+  human-approval step, opt-in and disabled by default.
 - **A CLI** (`kfactory`) for every one of the above, for scripting and CI.
 
 See [`docs/architecture.md`](docs/architecture.md) for how the pieces fit
@@ -73,11 +78,11 @@ events and the SDLC crew, in [`docs/getting-started.md`](docs/getting-started.md
 ## Status
 
 Early and actively evolving. The wiki store, the knowledge-loop crew, the
-MCP server, the REST API/dashboard and the SDLC crew are implemented and
-tested; see [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to help extend it
-— new ingestion connectors, a hosted-embedding search backend, auto-approval
-policies for trusted update types, and more SDLC middleware are all open
-directions.
+MCP server, the REST API/dashboard, the SDLC crew, pluggable search
+(TF-IDF/local embeddings), webhook/CSV ingestion and opt-in auto-approval
+are implemented and tested; see [`CONTRIBUTING.md`](CONTRIBUTING.md) for how
+to help extend it further — hosted-embedding backends, more ready-made
+ticketing-system connectors, and more SDLC middleware are open directions.
 
 ## License
 

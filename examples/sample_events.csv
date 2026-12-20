@@ -1,0 +1,3 @@
+id,topic,description,steps,outcome,agent_id
+T-10423,refund_promo,Customer asks for a refund on an order placed during an active promotion,Verify the order falls within the promotion window;Apply the refund through the billing panel;Notify the customer by email,resolved,op-42
+T-9910,shipping_delay,Shipment is later than the estimated delivery date,Check status with the carrier;Communicate a new estimate to the customer;Offer a voucher if the delay exceeds 5 days,resolved,op-07

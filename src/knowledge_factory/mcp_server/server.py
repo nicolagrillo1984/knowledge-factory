@@ -7,14 +7,15 @@ import json
 
 from mcp.server.mcpserver import MCPServer
 
-from knowledge_factory.agents.knowledge import UpdateAgent, compute_metrics
+from knowledge_factory.agents.knowledge import AutoApprovalPolicy, UpdateAgent, compute_metrics
 from knowledge_factory.config import settings
 from knowledge_factory.ingestion import normalize
 from knowledge_factory.wiki.store import WikiStore
 
 
 def build_server(store: WikiStore | None = None) -> MCPServer:
-    store = store or WikiStore(settings.wiki_dir)
+    store = store or WikiStore.from_settings()
+    auto_approval = AutoApprovalPolicy.load(settings.auto_approve_policy)
     server = MCPServer(name="knowledge-factory", version="0.1.0")
 
     @server.tool(description="Return the wiki index: topic, title, status and validity of every page.")
@@ -55,8 +56,11 @@ def build_server(store: WikiStore | None = None) -> MCPServer:
     def wiki_ingest_event(event_json: str, source: str = "mcp") -> str:
         raw = json.loads(event_json)
         event = normalize(raw, default_source=source)
-        agent = UpdateAgent(store)
-        return agent.ingest(event)
+        agent = UpdateAgent(store, auto_approval=auto_approval)
+        result = agent.ingest_detailed(event)
+        if result.auto_applied_topics:
+            return f"{result.agent_output}\n\n(auto-applied: {', '.join(result.auto_applied_topics)})"
+        return result.agent_output
 
     return server
 

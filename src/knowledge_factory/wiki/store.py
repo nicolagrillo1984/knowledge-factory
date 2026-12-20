@@ -12,7 +12,7 @@ from pathlib import Path
 
 from knowledge_factory.schemas import PageMeta, PageStatus, Proposal, utc_now
 from knowledge_factory.wiki import frontmatter
-from knowledge_factory.wiki.search import VectorIndex
+from knowledge_factory.wiki.search import build_search_index
 from knowledge_factory.wiki.versioning import WikiVersioning
 
 
@@ -21,7 +21,7 @@ class PageNotFound(Exception):
 
 
 class WikiStore:
-    def __init__(self, root: Path, use_git: bool = True):
+    def __init__(self, root: Path, use_git: bool = True, search_backend: str = "tfidf"):
         self.root = Path(root)
         self.pages_dir = self.root / "pages"
         self.proposals_dir = self.root / "proposals"
@@ -34,8 +34,14 @@ class WikiStore:
         if not self.log_path.exists():
             self.log_path.write_text("# Changelog\n\n")
         self.versioning = WikiVersioning(self.root) if use_git else None
-        self._search_index = VectorIndex()
+        self._search_index = build_search_index(search_backend)
         self._reindex_search()
+
+    @classmethod
+    def from_settings(cls) -> "WikiStore":
+        from knowledge_factory.config import settings
+
+        return cls(settings.wiki_dir, search_backend=settings.search_backend)
 
     # -- pages --------------------------------------------------------
     def _page_path(self, topic: str) -> Path:

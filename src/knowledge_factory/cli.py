@@ -9,10 +9,11 @@ import uvicorn
 from rich.console import Console
 from rich.table import Table
 
-from knowledge_factory.agents.knowledge import MeasureAgent, MonitorAgent, UpdateAgent, compute_metrics
+from knowledge_factory.agents.knowledge import AutoApprovalPolicy, MeasureAgent, MonitorAgent, UpdateAgent, compute_metrics
 from knowledge_factory.agents.sdlc import SDLCOrchestrator
 from knowledge_factory.config import settings
 from knowledge_factory.ingestion import normalize
+from knowledge_factory.ingestion.connectors import events_from_csv
 from knowledge_factory.wiki.store import WikiStore
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Knowledge Factory: a self-updating knowledge base.")
@@ -20,7 +21,11 @@ console = Console()
 
 
 def _store() -> WikiStore:
-    return WikiStore(settings.wiki_dir)
+    return WikiStore.from_settings()
+
+
+def _auto_approval() -> AutoApprovalPolicy:
+    return AutoApprovalPolicy.load(settings.auto_approve_policy)
 
 
 @app.command()
@@ -51,8 +56,22 @@ def ingest(event_file: Path):
     """Normalize a JSON event file and send it through the update agent."""
     raw = json.loads(event_file.read_text(encoding="utf-8"))
     event = normalize(raw)
-    output = UpdateAgent(_store()).ingest(event)
-    console.print(output)
+    result = UpdateAgent(_store(), auto_approval=_auto_approval()).ingest_detailed(event)
+    console.print(result.agent_output)
+    if result.auto_applied_topics:
+        console.print(f"[green]Auto-applied[/]: {', '.join(result.auto_applied_topics)}")
+
+
+@app.command("ingest-csv")
+def ingest_csv(csv_file: Path, source: str = "csv"):
+    """Bulk-import resolved cases from a CSV export, one update-agent call per row."""
+    store = _store()
+    policy = _auto_approval()
+    for event in events_from_csv(csv_file, default_source=source):
+        result = UpdateAgent(store, auto_approval=policy).ingest_detailed(event)
+        console.print(f"[bold]{event.source_id}[/] {result.agent_output}")
+        if result.auto_applied_topics:
+            console.print(f"  [green]auto-applied[/]: {', '.join(result.auto_applied_topics)}")
 
 
 @app.command()

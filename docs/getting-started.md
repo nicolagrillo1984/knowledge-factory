@@ -60,6 +60,27 @@ kfactory mcp
 Point any MCP-aware client at this command over stdio to give it direct,
 tool-level access to the knowledge base (read, search, propose, approve).
 
+## Bulk-import from a CSV export
+
+```powershell
+kfactory ingest-csv examples\sample_events.csv
+```
+
+(export your ticketing system's resolved cases to CSV with columns the
+normalizer recognizes — see `docs/architecture.md` — and point this at it).
+
+## Wire up a real ticketing system
+
+Point its outgoing webhook at `POST /api/webhook/<source-name>` on your
+running `kfactory serve` instance; any JSON body the normalizer can read
+works. See `docs/architecture.md` for the recognized field names.
+
+## Trust a topic enough to skip human approval
+
+Copy `examples/auto_approve.example.yaml`, list the topics/actions you've
+reviewed enough to trust, and set `KFACTORY_AUTO_APPROVE_POLICY` to its path
+in `.env`. Everything not listed still requires approval as before.
+
 ## Run the SDLC crew on this (or any) repo
 
 ```powershell
