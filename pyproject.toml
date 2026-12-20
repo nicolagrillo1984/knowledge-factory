@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "knowledge-factory"
+version = "0.1.0"
+description = "A self-updating knowledge base: an LLM wiki kept fresh by agents that monitor, measure and update it, plus a full agentic SDLC crew to evolve the product itself."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Nicola Grillo" }]
+keywords = ["knowledge-base", "rag", "agents", "langchain", "mcp", "llm-wiki", "self-updating"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Libraries",
+]
+
+dependencies = [
+  "langchain>=1.7.0",
+  "langchain-core>=1.9.0",
+  "langgraph>=1.3.0",
+  "langchain-anthropic>=1.9.0",
+  "langchain-openai>=1.0.0",
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "scikit-learn>=1.4",
+  "GitPython>=3.1",
+  "mcp>=1.2.0",
+  "python-dotenv>=1.0",
+  "typer>=0.12",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "httpx>=0.27"]
+
+[project.scripts]
+kfactory = "knowledge_factory.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"knowledge_factory" = ["api/static/*", "api/static/**/*"]

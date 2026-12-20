@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# runtime wiki instances created by users are local state, not product code
+/data/
+/workspace_wiki/
