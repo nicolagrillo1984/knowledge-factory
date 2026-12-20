@@ -15,3 +15,4 @@ dist/
 # runtime wiki instances created by users are local state, not product code
 /data/
 /workspace_wiki/
+.claude/
