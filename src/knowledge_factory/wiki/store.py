@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
-from knowledge_factory.schemas import PageMeta, PageStatus, Proposal
+from knowledge_factory.schemas import PageMeta, PageStatus, Proposal, utc_now
 from knowledge_factory.wiki import frontmatter
 from knowledge_factory.wiki.search import VectorIndex
 from knowledge_factory.wiki.versioning import WikiVersioning
@@ -154,7 +154,7 @@ class WikiStore:
         self.rebuild_index()
         with self.log_path.open("a", encoding="utf-8") as log:
             log.write(
-                f"- {datetime.utcnow().isoformat()}Z `{proposal.topic}` "
+                f"- {utc_now().isoformat()} `{proposal.topic}` "
                 f"({proposal.action}) da evento `{proposal.source_event_id}`, approvato da `{approved_by}`\n"
             )
         if self.versioning:

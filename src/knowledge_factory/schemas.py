@@ -1,11 +1,15 @@
 """Shared data contracts between ingestion, the wiki store and the agents."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class Outcome(str, Enum):
@@ -23,7 +27,7 @@ class ResolutionEvent(BaseModel):
 
     source: str
     source_id: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=utc_now)
     topic: str | None = None
     problem: str
     resolution_steps: list[str] = Field(default_factory=list)
@@ -59,7 +63,7 @@ class Proposal(BaseModel):
     diff: str
     rendered_page: str
     source_event_id: str
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utc_now)
     rationale: str = ""
 
 
@@ -72,7 +76,7 @@ class QueryLogEntry(BaseModel):
     top_score: float = 0.0
     contradicted_by_operator: bool = False
     contradicted_by_customer: bool = False
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=utc_now)
 
 
 class CoverageMetrics(BaseModel):
@@ -83,4 +87,4 @@ class CoverageMetrics(BaseModel):
     topics_without_pages: list[str]
     weak_retrieval_queries: int
     pending_proposals: int
-    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    generated_at: datetime = Field(default_factory=utc_now)
