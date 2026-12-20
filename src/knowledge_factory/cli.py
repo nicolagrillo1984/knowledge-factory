@@ -94,5 +94,23 @@ def sdlc_run(change_request: str, repo: Path = typer.Option(Path("."), help="Rep
     console.print(report.as_markdown())
 
 
+@app.command("sdlc-patches")
+def sdlc_patches(repo: Path = typer.Option(Path("."), help="Repo root to list pending patches for.")):
+    """List pending code patches proposed by the SDLC crew."""
+    from knowledge_factory.agents.sdlc.repo_tools import RepoSandbox
+
+    for patch in RepoSandbox(repo).list_patch_proposals():
+        console.print(f"[bold]{patch.id}[/] {patch.path} ({patch.role}) - {patch.rationale}")
+
+
+@app.command("sdlc-apply")
+def sdlc_apply(patch_id: str, repo: Path = typer.Option(Path("."), help="Repo root the patch applies to.")):
+    """Apply a pending code patch proposed by the SDLC crew."""
+    from knowledge_factory.agents.sdlc.repo_tools import RepoSandbox
+
+    target = RepoSandbox(repo).apply_patch(patch_id)
+    console.print(f"[green]Applied[/] {target}")
+
+
 if __name__ == "__main__":
     app()
